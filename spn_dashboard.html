@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SPN Agri Farm Service — 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root{
+  --white:  #ffffff;
+  --cream:  #fafaf8;
+  --paper:  #f4f1eb;
+  --pale:   #eef0f5;
+  --ink:    #0f1923;
+  --ink2:   #1e2d3d;
+  --ink3:   #2c3e52;
+  --muted:  #6b7a8d;
+  --light:  #a8b4c0;
+  --border: rgba(15,25,35,0.08);
+  --bord2:  rgba(15,25,35,0.14);
+  /* Brand palette */
+  --emerald:#1a7a5e;
+  --emer2:  #2aa87f;
+  --emer3:  #4dd6a2;
+  --emer4:  #e8f8f2;
+  --gold:   #b8860b;
+  --gold2:  #d4a017;
+  --gold3:  #f0c040;
+  --gold4:  #fef9ed;
+  --coral:  #c0392b;
+  --coral2: #e74c3c;
+  --coral3: #ff8a7a;
+  --coral4: #fff0ee;
+  --indigo: #2c3e7a;
+  --ind2:   #4a60c8;
+  --ind3:   #7b93e8;
+  --ind4:   #eef1fb;
+  --f:      "Plus Jakarta Sans",sans-serif;
+  --fd:     "Playfair Display",serif;
+  --fm:     "JetBrains Mono",monospace;
+  --ease:   cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--f);background:var(--cream);color:var(--ink);overflow-x:hidden;min-height:100vh}
+
+/* ═══════════════════════════════════════
+   FLOATING PARTICLES
+═══════════════════════════════════════ */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{
+  position:absolute;border-radius:50%;opacity:0;
+  animation:particleDrift var(--dur) var(--delay) ease-in-out infinite;
+}
+@keyframes particleDrift{
+  0%{opacity:0;transform:translate(0,0) scale(0.5)}
+  20%{opacity:var(--op)}
+  80%{opacity:var(--op)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}
+}
+
+/* ═══════════════════════════════════════
+   FLOATING SHAPES (background décor)
+═══════════════════════════════════════ */
+.floater{
+  position:fixed;border-radius:50%;filter:blur(80px);
+  pointer-events:none;z-index:0;
+  animation:floatMove var(--fd2) var(--ease) infinite alternate;
+}
+@keyframes floatMove{
+  0%{transform:translate(0,0) scale(1)}
+  100%{transform:translate(var(--fx),var(--fy)) scale(var(--fs,1.1))}
+}
+.f1{width:600px;height:500px;top:-10%;left:-8%;background:radial-gradient(ellipse,rgba(26,122,94,0.08) 0%,transparent 70%);--fd2:18s;--fx:40px;--fy:60px}
+.f2{width:500px;height:500px;bottom:-15%;right:-5%;background:radial-gradient(ellipse,rgba(184,134,11,0.07) 0%,transparent 70%);--fd2:22s;--fx:-50px;--fy:-40px}
+.f3{width:400px;height:400px;top:45%;right:15%;background:radial-gradient(ellipse,rgba(44,62,122,0.06) 0%,transparent 70%);--fd2:15s;--fx:30px;--fy:-60px}
+.f4{width:350px;height:350px;top:25%;left:40%;background:radial-gradient(ellipse,rgba(192,57,43,0.05) 0%,transparent 70%);--fd2:20s;--fx:-30px;--fy:50px}
+
+/* ═══════════════════════════════════════
+   FLOATING TICKER (top info strip)
+═══════════════════════════════════════ */
+.ticker-wrap{
+  width:100%;background:var(--ink);overflow:hidden;
+  height:36px;display:flex;align-items:center;position:relative;z-index:10;
+}
+.ticker-track{
+  display:flex;gap:4rem;align-items:center;white-space:nowrap;
+  animation:tickerScroll 40s linear infinite;
+}
+.ticker-track:hover{animation-play-state:paused}
+@keyframes tickerScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.ticker-item{
+  display:flex;align-items:center;gap:0.5rem;
+  font-family:var(--fm);font-size:0.66rem;color:rgba(255,255,255,0.55);
+  letter-spacing:0.1em;text-transform:uppercase;white-space:nowrap;
+}
+.ticker-item b{color:var(--gold3)}
+.ticker-sep{color:rgba(255,255,255,0.18);font-size:0.5rem}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+.nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,0.88);
+  backdrop-filter:blur(24px) saturate(200%);
+  border-bottom:1px solid var(--border);
+  height:68px;padding:0 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 1px 0 var(--border),0 4px 24px rgba(15,25,35,0.06);
+}
+.nav-brand{display:flex;align-items:center;gap:0.9rem}
+.nav-emblem{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--emerald),var(--emer2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fd);font-weight:900;font-size:1.1rem;color:#fff;
+  box-shadow:0 4px 16px rgba(26,122,94,0.35);
+  transition:transform 0.3s var(--ease);
+}
+.nav-brand:hover .nav-emblem{transform:rotate(-5deg) scale(1.08)}
+.nav-wm{}
+.nav-name{font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--ink);line-height:1.1;letter-spacing:0.01em}
+.nav-tag{font-family:var(--fm);font-size:0.6rem;color:var(--emerald);letter-spacing:0.16em;text-transform:uppercase}
+.nav-links{display:flex;gap:0.15rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:0.82rem;font-weight:500;
+  padding:0.42rem 0.95rem;border-radius:0.55rem;transition:all 0.2s;letter-spacing:0.01em}
+.nav-links a:hover{color:var(--ink);background:var(--pale)}
+@media(max-width:768px){.nav-links{display:none}.nav{padding:0 1.5rem}}
+.nav-right{display:flex;align-items:center;gap:0.75rem}
+.live-badge{
+  display:flex;align-items:center;gap:0.45rem;
+  background:var(--emer4);border:1px solid rgba(26,122,94,0.2);
+  padding:0.3rem 0.9rem;border-radius:2rem;
+  font-family:var(--fm);font-size:0.66rem;font-weight:600;
+  color:var(--emerald);letter-spacing:0.08em;
+}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--emerald);animation:ldp 2.5s infinite}
+@keyframes ldp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+.sync-now{
+  background:var(--ink);color:#fff;padding:0.38rem 1.1rem;
+  border-radius:0.55rem;border:none;font-family:var(--f);
+  font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.22s;
+  box-shadow:0 2px 8px rgba(15,25,35,0.2);
+}
+.sync-now:hover{background:var(--ink2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(15,25,35,0.25)}
+.sync-now:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+.hero{
+  position:relative;z-index:2;
+  max-width:1380px;margin:0 auto;
+  padding:6rem 3rem 5rem;
+  display:grid;grid-template-columns:1fr 480px;
+  gap:5rem;align-items:center;
+}
+@media(max-width:1080px){.hero{grid-template-columns:1fr;gap:3.5rem;padding:4rem 1.5rem 3rem}}
+
+/* decorative number float */
+.hero-deco{
+  position:absolute;top:2rem;right:3rem;
+  font-family:var(--fd);font-size:10rem;font-weight:900;
+  color:rgba(26,122,94,0.04);line-height:1;pointer-events:none;
+  user-select:none;letter-spacing:-0.05em;
+  animation:decoFloat 8s ease-in-out infinite alternate;
+}
+@keyframes decoFloat{0%{transform:translateY(0) rotate(-2deg)}100%{transform:translateY(-20px) rotate(1deg)}}
+
+.hero-pill{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:var(--emer4);border:1px solid rgba(26,122,94,0.18);
+  color:var(--emerald);padding:0.32rem 1rem;border-radius:2rem;
+  font-family:var(--fm);font-size:0.65rem;font-weight:600;
+  letter-spacing:0.14em;text-transform:uppercase;margin-bottom:1.75rem;
+}
+.hero-pill::before{content:"●";font-size:0.4rem;animation:ldp 2s infinite}
+h1{
+  font-family:var(--fd);
+  font-size:clamp(3rem,6.5vw,5.8rem);
+  font-weight:900;line-height:1.0;letter-spacing:-0.03em;
+  color:var(--ink);margin-bottom:1.5rem;
+}
+h1 em{
+  font-style:italic;
+  background:linear-gradient(135deg,var(--emerald) 0%,var(--emer2) 50%,var(--gold2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-p{
+  font-size:1.05rem;color:var(--muted);line-height:1.8;
+  max-width:520px;margin-bottom:2.5rem;font-weight:400;
+}
+.hero-p strong{color:var(--ink);font-weight:600}
+.hero-phones{
+  display:flex;flex-wrap:wrap;gap:0.6rem;margin-bottom:2.5rem;
+}
+.phone-tag{
+  display:inline-flex;align-items:center;gap:0.4rem;
+  background:var(--paper);border:1px solid var(--bord2);
+  padding:0.38rem 0.85rem;border-radius:0.5rem;
+  font-family:var(--fm);font-size:0.76rem;color:var(--ink2);
+  text-decoration:none;transition:all 0.2s;font-weight:500;
+}
+.phone-tag:hover{background:var(--ink);color:#fff;border-color:var(--ink);transform:translateY(-2px)}
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-primary{
+  background:linear-gradient(135deg,var(--emerald),var(--emer2));
+  color:#fff;padding:0.85rem 2rem;border-radius:0.875rem;border:none;
+  font-family:var(--f);font-size:0.92rem;font-weight:700;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;gap:0.55rem;
+  transition:all 0.25s var(--ease);
+  box-shadow:0 4px 20px rgba(26,122,94,0.3),0 1px 0 rgba(255,255,255,0.15) inset;
+}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(26,122,94,0.4)}
+.btn-secondary{
+  background:var(--white);color:var(--ink);padding:0.85rem 2rem;
+  border-radius:0.875rem;border:1.5px solid var(--bord2);
+  font-family:var(--f);font-size:0.92rem;font-weight:600;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;gap:0.55rem;
+  transition:all 0.22s;
+}
+.btn-secondary:hover{border-color:var(--emerald);color:var(--emerald);background:var(--emer4)}
+
+/* ── stat cards right side ── */
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.hs{
+  background:var(--white);border:1px solid var(--border);border-radius:1.5rem;
+  padding:1.6rem 1.4rem;position:relative;overflow:hidden;
+  transition:all 0.35s var(--ease);
+  box-shadow:0 2px 12px rgba(15,25,35,0.06);
+}
+.hs::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:1.5rem 1.5rem 0 0;
+}
+.hs.c-emerald::before{background:linear-gradient(90deg,var(--emerald),var(--emer3))}
+.hs.c-gold::before{background:linear-gradient(90deg,var(--gold),var(--gold3))}
+.hs.c-coral::before{background:linear-gradient(90deg,var(--coral),var(--coral3))}
+.hs.c-indigo::before{background:linear-gradient(90deg,var(--indigo),var(--ind3))}
+.hs:hover{transform:translateY(-5px);box-shadow:0 20px 50px rgba(15,25,35,0.12);border-color:var(--bord2)}
+.hs-glyph{
+  font-size:1.5rem;margin-bottom:0.8rem;display:block;
+  transition:transform 0.3s var(--ease);
+}
+.hs:hover .hs-glyph{transform:scale(1.15) rotate(5deg)}
+.hs-val{
+  font-family:var(--fd);font-size:2.8rem;font-weight:900;
+  line-height:1;letter-spacing:-0.04em;margin-bottom:0.3rem;
+}
+.hs.c-emerald .hs-val{color:var(--emerald)}
+.hs.c-gold .hs-val{color:var(--gold2)}
+.hs.c-coral .hs-val{color:var(--coral2)}
+.hs.c-indigo .hs-val{color:var(--ind2)}
+.hs-lbl{font-family:var(--fm);font-size:0.62rem;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--light)}
+.hs-sub{font-size:0.73rem;color:var(--light);margin-top:0.2rem}
+
+/* ═══════════════════════════════════════
+   FLOATING DATE BADGE (animated)
+═══════════════════════════════════════ */
+.date-float{
+  position:fixed;top:50%;right:1.5rem;transform:translateY(-50%);
+  z-index:50;display:flex;flex-direction:column;gap:0.6rem;
+  animation:slideInRight 0.8s 1s var(--ease) both;
+}
+@keyframes slideInRight{from{opacity:0;transform:translateY(-50%) translateX(20px)}to{opacity:1;transform:translateY(-50%) translateX(0)}}
+@media(max-width:768px){.date-float{display:none}}
+.df-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:1rem;padding:0.65rem 0.85rem;text-align:center;
+  box-shadow:0 4px 20px rgba(15,25,35,0.1);
+  transition:all 0.25s;cursor:default;
+  animation:dfPulse 4s ease-in-out infinite;
+}
+.df-card:nth-child(2){animation-delay:1.5s}
+.df-card:nth-child(3){animation-delay:3s}
+@keyframes dfPulse{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+.df-card:hover{transform:translateX(-6px)!important;border-color:var(--bord2);box-shadow:0 8px 30px rgba(15,25,35,0.15)}
+.df-val{font-family:var(--fd);font-size:1.4rem;font-weight:900;color:var(--ink);line-height:1}
+.df-lbl{font-family:var(--fm);font-size:0.56rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--light);margin-top:0.15rem}
+.df-accent{display:block;width:20px;height:2px;border-radius:1px;margin:0.3rem auto 0;background:var(--emerald)}
+
+/* passing count animation */
+.passing-strip{
+  position:fixed;left:1.5rem;top:50%;transform:translateY(-50%);
+  z-index:50;display:flex;flex-direction:column;gap:0.5rem;
+  animation:slideInLeft 0.8s 1.2s var(--ease) both;
+}
+@keyframes slideInLeft{from{opacity:0;transform:translateY(-50%) translateX(-20px)}to{opacity:1;transform:translateY(-50%) translateX(0)}}
+@media(max-width:900px){.passing-strip{display:none}}
+.ps-item{
+  display:flex;align-items:center;gap:0.6rem;
+  background:var(--white);border:1px solid var(--border);
+  border-radius:0.875rem;padding:0.55rem 0.85rem;
+  box-shadow:0 2px 12px rgba(15,25,35,0.08);
+  transition:all 0.25s;
+  animation:psSlide 6s var(--psd) ease-in-out infinite;
+}
+@keyframes psSlide{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+.ps-item:hover{border-color:var(--bord2);transform:translateX(6px)!important}
+.ps-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ps-text{font-family:var(--fm);font-size:0.6rem;font-weight:600;color:var(--muted);letter-spacing:0.06em;white-space:nowrap}
+.ps-num{font-family:var(--fd);font-size:1rem;font-weight:900}
+
+/* ═══════════════════════════════════════
+   SECTION
+═══════════════════════════════════════ */
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--bord2) 25%,var(--bord2) 75%,transparent);margin:0 3rem;position:relative;z-index:2}
+@media(max-width:768px){.rule{margin:0 1.5rem}}
+.sw{max-width:1380px;margin:0 auto;padding:4.5rem 3rem;position:relative;z-index:2}
+@media(max-width:768px){.sw{padding:3rem 1.5rem}}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem}
+.sey{
+  font-family:var(--fm);font-size:0.62rem;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--emerald);margin-bottom:0.4rem;
+  display:flex;align-items:center;gap:0.55rem;
+}
+.sey::before{content:'';width:20px;height:1.5px;background:var(--emerald);border-radius:1px}
+.sh2{font-family:var(--fd);font-size:clamp(1.7rem,3.5vw,2.6rem);font-weight:700;letter-spacing:-0.02em;color:var(--ink)}
+.sh2 em{font-style:italic;color:var(--emerald)}
+.sync-tag{
+  font-family:var(--fm);font-size:0.68rem;color:var(--muted);
+  background:var(--pale);border:1px solid var(--border);
+  padding:0.4rem 0.9rem;border-radius:0.6rem;
+}
+
+/* ═══════════════════════════════════════
+   CHART CARDS
+═══════════════════════════════════════ */
+.cg2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+.cg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem;margin-bottom:1.25rem}
+@media(max-width:960px){.cg2,.cg3{grid-template-columns:1fr}}
+.cc{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:1.5rem;padding:1.75rem;
+  box-shadow:0 2px 16px rgba(15,25,35,0.06);
+  transition:all 0.3s var(--ease);position:relative;overflow:hidden;
+}
+.cc::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 1.5rem 1.5rem;
+  opacity:0;transition:opacity 0.3s;
+}
+.cc:hover{transform:translateY(-4px);box-shadow:0 16px 50px rgba(15,25,35,0.12);border-color:var(--bord2)}
+.cc:hover::after{opacity:1}
+.cc.ac-green::after{background:linear-gradient(90deg,var(--emerald),var(--emer3))}
+.cc.ac-gold::after{background:linear-gradient(90deg,var(--gold),var(--gold3))}
+.cc.ac-coral::after{background:linear-gradient(90deg,var(--coral),var(--coral3))}
+.cc.ac-indigo::after{background:linear-gradient(90deg,var(--indigo),var(--ind3))}
+.cc-ey{font-family:var(--fm);font-size:0.6rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--emerald);margin-bottom:0.3rem}
+.cc-title{font-size:0.92rem;font-weight:700;color:var(--ink);margin-bottom:1.2rem;display:flex;align-items:center;justify-content:space-between}
+.cc-badge{font-family:var(--fm);font-size:0.6rem;background:var(--pale);border:1px solid var(--border);color:var(--muted);padding:0.18rem 0.55rem;border-radius:0.35rem}
+.ch{height:225px;position:relative}
+.chs{height:188px;position:relative}
+.cht{height:180px;position:relative}
+
+/* ═══════════════════════════════════════
+   FILTER BAR
+═══════════════════════════════════════ */
+.fbar{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:1.5rem;padding:1.1rem 1.4rem;
+  display:flex;flex-wrap:wrap;gap:0.8rem;align-items:center;
+  margin-bottom:1.25rem;
+  box-shadow:0 2px 12px rgba(15,25,35,0.05);
+}
+.sw-box{position:relative;flex:1;min-width:210px}
+.sw-box::before{content:"⌕";position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--light);font-size:1rem;pointer-events:none}
+.si{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:.75rem;
+  padding:.62rem 1rem .62rem 2.6rem;color:var(--ink);font-family:var(--f);font-size:.875rem;
+  outline:none;transition:all .22s}
+.si::placeholder{color:var(--light)}
+.si:focus{border-color:var(--emerald);background:var(--white);box-shadow:0 0 0 3px rgba(26,122,94,.09)}
+.fsel{background:var(--cream);border:1.5px solid var(--border);border-radius:.75rem;
+  padding:.62rem 1rem;color:var(--ink);font-family:var(--f);font-size:.82rem;
+  outline:none;cursor:pointer;transition:all .22s;min-width:142px}
+.fsel:focus{border-color:var(--emerald)}
+.fsel option{background:var(--white)}
+.rc{font-family:var(--fm);font-size:.72rem;color:var(--muted);background:var(--pale);
+  border:1px solid var(--border);padding:.48rem .9rem;border-radius:.75rem;white-space:nowrap}
+.rc span{color:var(--emerald);font-weight:700}
+
+/* ═══════════════════════════════════════
+   TABLE
+═══════════════════════════════════════ */
+.tcard{background:var(--white);border:1px solid var(--border);border-radius:1.5rem;
+  overflow:hidden;margin-bottom:1.5rem;box-shadow:0 2px 16px rgba(15,25,35,0.06)}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:780px}
+thead tr{background:var(--ink);border-bottom:none}
+th{padding:.95rem 1.2rem;text-align:left;font-family:var(--fm);font-size:.65rem;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);
+  white-space:nowrap;cursor:pointer;user-select:none;transition:color .2s}
+th:hover{color:rgba(255,255,255,.9)}
+th.asc::after{content:" ↑";color:var(--gold3)}
+th.desc::after{content:" ↓";color:var(--gold3)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:hover{background:var(--emer4)}
+tbody tr:last-child{border-bottom:none}
+td{padding:.88rem 1.2rem;vertical-align:middle}
+.tm{font-family:var(--fm);font-size:.73rem;color:var(--light)}
+.tnm{font-weight:700;color:var(--ink);font-size:.9rem}
+.tvl{color:var(--muted);font-size:.81rem}
+.tac{font-family:var(--fm);font-weight:700;color:var(--gold2);font-size:.85rem}
+
+/* chips */
+.chip{display:inline-block;padding:.22rem .72rem;border-radius:.4rem;font-family:var(--fm);font-size:.65rem;font-weight:700;letter-spacing:.05em}
+.vk{background:var(--emer4);color:var(--emerald);border:1px solid rgba(26,122,94,.2)}
+.v6{background:var(--ind4);color:var(--ind2);border:1px solid rgba(44,62,122,.18)}
+.vc2{background:#f3eeff;color:#7c3aed;border:1px solid rgba(124,58,237,.18)}
+.vu{background:var(--gold4);color:var(--gold2);border:1px solid rgba(184,134,11,.2)}
+.sc{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .72rem;border-radius:2rem;font-family:var(--fm);font-size:.65rem;font-weight:700}
+.sdone{background:var(--emer4);color:var(--emerald);border:1px solid rgba(26,122,94,.2)}
+.spend{background:var(--gold4);color:var(--gold2);border:1px solid rgba(184,134,11,.2)}
+.mc{display:inline-block;padding:.18rem .62rem;border-radius:.35rem;font-family:var(--fm);font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.mj{background:var(--ind4);color:var(--ind2)}
+.mf{background:var(--gold4);color:var(--gold2)}
+.mm{background:var(--coral4);color:var(--coral2)}
+
+/* pager */
+.pager{display:flex;align-items:center;justify-content:center;gap:.4rem;padding:1.1rem}
+.pgb{width:34px;height:34px;border-radius:.6rem;border:1.5px solid var(--border);background:var(--white);
+  cursor:pointer;font-family:var(--fm);font-size:.8rem;font-weight:600;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;transition:all .2s}
+.pgb:hover:not(:disabled){border-color:var(--emerald);color:var(--emerald);background:var(--emer4)}
+.pgb.on{background:var(--emerald);border-color:var(--emerald);color:#fff;box-shadow:0 4px 14px rgba(26,122,94,.3)}
+.pgb:disabled{opacity:.2;cursor:not-allowed}
+
+/* ═══════════════════════════════════════
+   SERVICES
+═══════════════════════════════════════ */
+.svcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.25rem;margin-bottom:1.5rem}
+.svc{
+  background:var(--white);border:1px solid var(--border);border-radius:1.5rem;
+  padding:1.85rem 1.6rem;transition:all 0.32s var(--ease);
+  box-shadow:0 2px 12px rgba(15,25,35,0.05);position:relative;overflow:hidden;
+}
+.svc::before{content:'';position:absolute;bottom:0;left:0;right:0;height:0;
+  background:linear-gradient(180deg,transparent,rgba(26,122,94,0.03));
+  transition:height 0.3s}
+.svc:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(15,25,35,0.13);border-color:rgba(26,122,94,0.25)}
+.svc:hover::before{height:100%}
+.svc-num{font-family:var(--fd);font-size:0.7rem;color:var(--light);margin-bottom:.65rem;font-weight:700;letter-spacing:.08em}
+.svc-ico{width:46px;height:46px;border-radius:12px;background:var(--emer4);
+  display:flex;align-items:center;justify-content:center;font-size:1.35rem;
+  margin-bottom:1.1rem;transition:all 0.3s var(--ease);border:1px solid rgba(26,122,94,.12)}
+.svc:hover .svc-ico{background:var(--emerald);transform:scale(1.1) rotate(-5deg)}
+.svc-name{font-size:.95rem;font-weight:700;color:var(--ink);margin-bottom:.4rem}
+.svc-desc{font-size:.79rem;color:var(--muted);line-height:1.65;font-weight:400}
+.svc-ta{font-family:var(--fm);font-size:.68rem;color:var(--emerald);margin-top:.55rem;font-weight:600}
+
+/* ═══════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════ */
+.cblock{
+  background:var(--ink);border-radius:2rem;padding:3rem;
+  display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;
+  position:relative;overflow:hidden;
+  box-shadow:0 20px 80px rgba(15,25,35,0.2);
+}
+.cblock::before{
+  content:'';position:absolute;top:-100px;right:-100px;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(26,122,94,0.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cblock::after{
+  content:'';position:absolute;bottom:-80px;left:-80px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(184,134,11,0.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+@media(max-width:900px){.cblock{grid-template-columns:1fr;padding:2rem 1.5rem;gap:2rem}}
+.cb-brand{font-family:var(--fd);font-size:2.2rem;font-weight:900;color:#fff;
+  letter-spacing:-0.025em;margin-bottom:.5rem;line-height:1.1}
+.cb-brand span{color:var(--emer3);font-style:italic}
+.cb-desc{font-size:.84rem;color:rgba(255,255,255,.5);line-height:1.78;font-weight:300;margin-bottom:.75rem}
+.cb-gstn{font-family:var(--fm);font-size:.66rem;color:rgba(255,255,255,.28);letter-spacing:.05em}
+.cb-ctitle{font-family:var(--fm);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(255,255,255,.3);margin-bottom:.85rem;padding-bottom:.6rem;border-bottom:1px solid rgba(255,255,255,.07)}
+.cb-list{list-style:none;display:flex;flex-direction:column;gap:.48rem}
+.cb-list li{font-size:.83rem;color:rgba(255,255,255,.5);font-weight:300}
+.cb-list a{color:var(--gold3);text-decoration:none;font-family:var(--fm);font-size:.78rem;transition:color .2s}
+.cb-list a:hover{color:#fff}
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+.footer{border-top:1px solid var(--border);padding:1.75rem 3rem;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+  position:relative;z-index:2;background:var(--white)}
+.fl{font-family:var(--fm);font-size:.68rem;color:var(--light)}
+.fl b{color:var(--emerald)}
+.fr{display:flex;align-items:center;gap:.55rem;font-family:var(--fm);font-size:.65rem;color:var(--light)}
+.fr-dot{width:5px;height:5px;border-radius:50%;background:var(--emerald);animation:ldp 2.5s infinite}
+@media(max-width:768px){.footer{padding:1.25rem 1.5rem}}
+
+/* ═══════════════════════════════════════
+   REVEAL
+═══════════════════════════════════════ */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .65s var(--ease),transform .65s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}.rv.d4{transition-delay:.32s}
+
+/* FAB */
+.fab{position:fixed;bottom:2rem;right:2rem;z-index:200;
+  width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,var(--emerald),var(--emer2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;color:#fff;text-decoration:none;
+  box-shadow:0 4px 20px rgba(26,122,94,.4);transition:all .3s var(--ease);
+  animation:fabBounce 3s ease-in-out infinite}
+@keyframes fabBounce{0%,100%{box-shadow:0 4px 20px rgba(26,122,94,.4)}50%{box-shadow:0 4px 30px rgba(26,122,94,.65)}}
+.fab:hover{transform:scale(1.12) rotate(-8deg);box-shadow:0 8px 35px rgba(26,122,94,.5)}
+</style>
+</head>
+<body>
+
+<!-- ── PARTICLES ── -->
+<div id="particles"></div>
+
+<!-- ── FLOATERS ── -->
+<div class="floater f1"></div>
+<div class="floater f2"></div>
+<div class="floater f3"></div>
+<div class="floater f4"></div>
+
+<!-- ── TICKER ── -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<!-- ── FLOATING DATE SIDEBAR (right) ── -->
+<div class="date-float">
+  <div class="df-card">
+    <div class="df-val" id="df-day">—</div>
+    <div class="df-lbl">Day</div>
+    <span class="df-accent" style="background:var(--emerald)"></span>
+  </div>
+  <div class="df-card">
+    <div class="df-val" id="df-mon">—</div>
+    <div class="df-lbl">Month</div>
+    <span class="df-accent" style="background:var(--gold2)"></span>
+  </div>
+  <div class="df-card">
+    <div class="df-val" id="df-yr">—</div>
+    <div class="df-lbl">Year</div>
+    <span class="df-accent" style="background:var(--ind2)"></span>
+  </div>
+</div>
+
+<!-- ── FLOATING STATS SIDEBAR (left) ── -->
+<div class="passing-strip" id="passStrip"></div>
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-emblem">S</div>
+    <div class="nav-wm">
+      <div class="nav-name">SPN Agri Farm Service</div>
+      <div class="nav-tag">Live Dashboard · 2026</div>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#top">Overview</a></li>
+    <li><a href="#analytics">Analytics</a></li>
+    <li><a href="#records">Records</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="live-badge"><div class="ldot"></div><span id="liveLabel">LIVE DATA</span></div>
+    <button class="sync-now" id="syncBtn" onclick="init()">↻ Refresh</button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="top" style="position:relative;z-index:2">
+  <div class="hero">
+    <div class="hero-deco">194</div>
+    <div>
+      <div class="hero-pill">Tamil Nadu · Season 2026</div>
+      <h1>Farmer<br><em>Planting</em><br>Dashboard</h1>
+      <p class="hero-p">
+        Real-time planting records for <strong>SPN Agri Farm Service.</strong><br>
+        Owner: <strong>Lakshmi Narayanan</strong> · GSTN: 33BTSPN1460P1Z2
+      </p>
+      <div class="hero-phones">
+        <a href="tel:9047455624" class="phone-tag">📞 9047455624</a>
+        <a href="tel:8148055624" class="phone-tag">📞 8148055624</a>
+        <a href="tel:9047165624" class="phone-tag">📞 9047165624</a>
+        <a href="tel:7305755624" class="phone-tag">📞 7305755624</a>
+        <a href="tel:7305145624" class="phone-tag">📞 7305145624</a>
+      </div>
+      <div class="hero-cta">
+        <a href="#records" class="btn-primary">View All Records →</a>
+        <a href="#analytics" class="btn-secondary">Analytics ↗</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hs c-emerald"><span class="hs-glyph">🌾</span><div class="hs-val" id="hF">0</div><div class="hs-lbl">Farmers</div><div class="hs-sub">Total orders 2026</div></div>
+      <div class="hs c-gold"><span class="hs-glyph">📐</span><div class="hs-val" id="hA">0</div><div class="hs-lbl">Acres</div><div class="hs-sub">Total area covered</div></div>
+      <div class="hs c-coral"><span class="hs-glyph">✦</span><div class="hs-val" id="hD">0</div><div class="hs-lbl">Planted</div><div class="hs-sub">Completed planting</div></div>
+      <div class="hs c-indigo"><span class="hs-glyph">⏳</span><div class="hs-val" id="hP">0</div><div class="hs-lbl">Pending</div><div class="hs-sub">Awaiting planting</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ── ANALYTICS ── -->
+<section class="sw" id="analytics">
+  <div class="sh rv"><div><div class="sey">Analytics</div><div class="sh2">Performance <em>Overview</em></div></div><div class="sync-tag" id="syncTag">Jan – Mar 2026 · 194 records</div></div>
+  <div class="cg2 rv d1">
+    <div class="cc ac-green"><div class="cc-ey">Monthly</div><div class="cc-title">Farmer Orders by Month <span class="cc-badge">Count</span></div><div class="ch"><canvas id="cM"></canvas></div></div>
+    <div class="cc ac-gold"><div class="cc-ey">Varieties</div><div class="cc-title">Acres by Seed Variety <span class="cc-badge">Acres</span></div><div class="ch"><canvas id="cV"></canvas></div></div>
+  </div>
+  <div class="cg3 rv d2">
+    <div class="cc ac-green"><div class="cc-ey">Status</div><div class="cc-title">Planting Progress</div><div class="chs"><canvas id="cS"></canvas></div></div>
+    <div class="cc ac-coral"><div class="cc-ey">Area</div><div class="cc-title">Acres per Month</div><div class="chs"><canvas id="cA"></canvas></div></div>
+    <div class="cc ac-indigo"><div class="cc-ey">Geography</div><div class="cc-title">Top Villages</div><div class="chs"><canvas id="cVil"></canvas></div></div>
+  </div>
+  <div class="cc ac-green rv d3" style="margin-bottom:0">
+    <div class="cc-ey">Timeline</div>
+    <div class="cc-title">Daily Order Trend — Jan to Mar 2026 <span class="cc-badge">Orders/Day</span></div>
+    <div class="cht"><canvas id="cT"></canvas></div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ── RECORDS ── -->
+<section class="sw" id="records">
+  <div class="sh rv"><div><div class="sey">Register</div><div class="sh2">Farmer <em>Records</em></div></div></div>
+  <div class="fbar rv d1">
+    <div class="sw-box"><input class="si" id="q" placeholder="Search name, village, phone…" oninput="applyF()"></div>
+    <select class="fsel" id="fm" onchange="applyF()">
+      <option value="">All Months</option>
+      <option value="Jan">January 2026</option>
+      <option value="Feb">February 2026</option>
+      <option value="Mar">March 2026</option>
+    </select>
+    <select class="fsel" id="fv" onchange="applyF()">
+      <option value="">All Varieties</option>
+      <option value="குண்டு">குண்டு</option>
+      <option value="606">606</option>
+      <option value="கோ51">கோ51</option>
+      <option value="US">US</option>
+    </select>
+    <select class="fsel" id="fs" onchange="applyF()">
+      <option value="">All Status</option>
+      <option value="done">Planted ✓</option>
+      <option value="pend">Pending</option>
+    </select>
+    <div class="rc">Showing <span id="showing">—</span> of <span id="total">—</span></div>
+  </div>
+  <div class="tcard rv d2">
+    <div class="tscroll">
+      <table>
+        <thead><tr>
+          <th onclick="sb('_i')">#</th>
+          <th onclick="sb('month')">Month</th>
+          <th onclick="sb('date')">Date</th>
+          <th onclick="sb('name')">பெயர் / Name</th>
+          <th onclick="sb('village')">ஊர் / Village</th>
+          <th onclick="sb('acres')">Acres</th>
+          <th onclick="sb('variety')">Variety</th>
+          <th onclick="sb('plantDate')">Plant Date</th>
+          <th>Phone</th>
+          <th onclick="sb('status')">Status</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="pager" id="pager"></div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ── SERVICES ── -->
+<section class="sw" id="services">
+  <div class="sh rv"><div><div class="sey">What We Do</div><div class="sh2">Our <em>Services</em></div></div></div>
+  <div class="svcg rv d1">
+    <div class="svc"><div class="svc-num">01</div><div class="svc-ico">⚙️</div><div class="svc-name">Machine Planting</div><div class="svc-desc">Modern machine-based paddy planting with precision and speed across all field types.</div><div class="svc-ta">இயந்திர நடவு</div></div>
+    <div class="svc"><div class="svc-num">02</div><div class="svc-ico">🤲</div><div class="svc-name">Hand Planting</div><div class="svc-desc">Traditional hand planting tailored for specific field requirements and conditions.</div><div class="svc-ta">கை நடவு</div></div>
+    <div class="svc"><div class="svc-num">03</div><div class="svc-ico">🌱</div><div class="svc-name">Seedling Sales</div><div class="svc-desc">Premium rice seedlings — குண்டு, 606, கோ51 varieties, supplied fresh daily.</div><div class="svc-ta">நாற்று விற்பனை</div></div>
+    <div class="svc"><div class="svc-num">04</div><div class="svc-ico">🚜</div><div class="svc-name">Farm Equipment</div><div class="svc-desc">Advanced agricultural machinery for all comprehensive farming needs.</div><div class="svc-ta">விவசாய இயந்திரங்கள்</div></div>
+    <div class="svc"><div class="svc-num">05</div><div class="svc-ico">🧬</div><div class="svc-name">Quality Seeds</div><div class="svc-desc">நவீன முறையில் தரமான நெல் விதையுடன் சிறந்த நாற்று தயாரிப்பு.</div><div class="svc-ta">விதை தயாரிப்பு</div></div>
+    <div class="svc"><div class="svc-num">06</div><div class="svc-ico">📍</div><div class="svc-name">Service Area</div><div class="svc-desc">Covering திருவண்ணாமலை & விழுப்புரம் districts across Tamil Nadu.</div><div class="svc-ta">சேவை பகுதி</div></div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ── CONTACT ── -->
+<section class="sw" id="contact">
+  <div class="sh rv"><div><div class="sey">Reach Us</div><div class="sh2">Contact & <em>Branches</em></div></div></div>
+  <div class="cblock rv d1">
+    <div>
+      <div class="cb-brand">SPN <span>Agri</span> Farm Service</div>
+      <div class="cb-desc">நவீன முறையில் தரமான நெல் விதையுடன் சிறந்த முறையில் நாற்று தயார் செய்து இயந்திர நடவு செய்து தரப்படும். விவசாய பெருமக்களுக்கு ஒர் நற்செய்தி!</div>
+      <div class="cb-gstn">Owner: Lakshmi Narayanan &nbsp;·&nbsp; GSTN: 33BTSPN1460P1Z2</div>
+    </div>
+    <div>
+      <div class="cb-ctitle">Branches</div>
+      <ul class="cb-list"><li>மேல்காரணை</li><li>மங்கலபுரம் — டட்நகர் ரோடு</li><li>கீழ்கச்சிராபட்டு</li><li>தென்மாத்தூர்</li></ul>
+    </div>
+    <div>
+      <div class="cb-ctitle">Phone</div>
+      <ul class="cb-list">
+        <li><a href="tel:9047455624">9047455624</a></li>
+        <li><a href="tel:8148055624">8148055624</a></li>
+        <li><a href="tel:9047165624">9047165624</a></li>
+        <li><a href="tel:7305755624">7305755624</a></li>
+        <li><a href="tel:7305145624">7305145624</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="fl">© 2026 <b>SPN Agri Farm Service</b> · Lakshmi Narayanan · GSTN: 33BTSPN1460P1Z2</div>
+  <div class="fr"><div class="fr-dot"></div>Live · Google Sheets sync · 194 Farmer Records</div>
+</footer>
+
+<a href="tel:9047455624" class="fab" title="Call Now">✆</a>
+
+<script>
+// ── DATA ──
+const SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCSbG4AvonkRz7keFcadXMwuJOJn_aLOKoD7_1huCxhnww7NUcSiYUEaNapf5JO-hmkFP8mF-SHo8M/pub?output=csv";
+const FALLBACK = [{"month":"Jan","date":"2026-01-01","name":"சரவணன்","village":"நாரேரிகுப்பம்","acres":1.5,"variety":"குண்டு","phone":"9362761628","plantDate":"04.01.2026"},{"month":"Jan","date":"2026-01-02","name":"கோவிந்தராஜன்","village":"ஏப்பாக்கம், திண்டிவனம்","acres":1.5,"variety":"606","phone":"6383481816","plantDate":"13.02.2026"},{"month":"Jan","date":"2026-01-02","name":"ஆறுமுகம்","village":"சூ.கம்பம்பட்டு, திருவண்ணாமலை","acres":3.55,"variety":"குண்டு","phone":"9487001183","plantDate":"03.01.2026"},{"month":"Jan","date":"2026-01-02","name":"சம்பத்","village":"காம்பட்டு, திருவண்ணாமலை","acres":3.0,"variety":"குண்டு","phone":"9442671455","plantDate":"09.01.2026"},{"month":"Jan","date":"2026-01-02","name":"ஜெகதீசன்","village":"கக்கனூர்","acres":1.0,"variety":"குண்டு","phone":"8248024713","plantDate":"28.01.2026"},{"month":"Jan","date":"2026-01-03","name":"அருள்","village":"நாரேரிகுப்பம், ரெட்டணை","acres":1.5,"variety":"குண்டு","phone":"9751715576","plantDate":"07.01.2026"},{"month":"Jan","date":"2026-01-03","name":"கார்த்திகேயன்","village":"சென்னாகுணம்","acres":2.5,"variety":"கோ51","phone":"9500143073","plantDate":"09.01.2026"},{"month":"Jan","date":"2026-01-03","name":"தேசிங்கு","village":"அரியலூர் திருக்கை","acres":2.2,"variety":"606","phone":"9360511564","plantDate":"13.01.2026"},{"month":"Jan","date":"2026-01-03","name":"பிரம்மதேவன்","village":"காட்டு பையூர்","acres":1.5,"variety":"குண்டு","phone":"9943661007","plantDate":"14.01.2026"},{"month":"Jan","date":"2026-01-03","name":"இளங்கோவன்","village":"குன்னகம்பூண்டி","acres":1.5,"variety":"606","phone":"9597040716","plantDate":"14.01.2026"},{"month":"Jan","date":"2026-01-04","name":"விநாயகம்","village":"துத்திப்பட்டு","acres":2.0,"variety":"குண்டு","phone":"9843692372","plantDate":"14.01.2026"},{"month":"Jan","date":"2026-01-04","name":"விநாயகம்","village":"நாரேரிகுப்பம், ரெட்டணை","acres":2.5,"variety":"குண்டு","phone":"7358882853","plantDate":"07.01.2026"},{"month":"Jan","date":"2026-01-04","name":"சின்னதம்பி","village":"கெங்கப்பட்டு, திருவண்ணாமலை","acres":1.5,"variety":"குண்டு","phone":"9626598187","plantDate":"07.01.2026"},{"month":"Jan","date":"2026-01-05","name":"குப்புசாமி","village":"அகரம் சித்தாமூர்","acres":1.8,"variety":"குண்டு","phone":"9159697457","plantDate":"09.01.2026"},{"month":"Jan","date":"2026-01-05","name":"சக்கரபாணி","village":"வீரதகரம், திருக்கோவிலூர்","acres":1.0,"variety":"606","phone":"9498154528","plantDate":"09.01.2026"},{"month":"Jan","date":"2026-01-05","name":"ராஜேந்திரன்","village":"கீழ்கச்சிராப்பட்டு","acres":2.0,"variety":"குண்டு","phone":"9994398657","plantDate":"29.01.2026"},{"month":"Jan","date":"2026-01-06","name":"சம்பத் குமார்","village":"கோணலூர், திருவண்ணாமலை","acres":1.4,"variety":"குண்டு","phone":"9003925594","plantDate":"08.01.2026"},{"month":"Jan","date":"2026-01-06","name":"செல்வகுமார்","village":"காடகனூர்","acres":7.0,"variety":"குண்டு","phone":"7708327589","plantDate":"11.01.2026"},{"month":"Jan","date":"2026-01-06","name":"சீனிவாசன்","village":"வரகூர், மெய்யூர்","acres":3.0,"variety":"606","phone":"9677453272","plantDate":"21.01.2026"},{"month":"Jan","date":"2026-01-07","name":"பற்குணன்","village":"செட்டிக்குப்பம்","acres":2.0,"variety":"குண்டு","phone":"9597726135","plantDate":"11.01.2026"},{"month":"Jan","date":"2026-01-07","name":"வசந்த்","village":"சானிமேடு","acres":1.27,"variety":"US","phone":"6379930463","plantDate":"08.01.2026"},{"month":"Jan","date":"2026-01-07","name":"ராஜாராம்","village":"சத்தியமங்கலம்","acres":5.0,"variety":"குண்டு","phone":"9344679366","plantDate":"19.01.2026"},{"month":"Jan","date":"2026-01-08","name":"குமார்","village":"தெள்ளார்","acres":1.5,"variety":"குண்டு","phone":"9786610069","plantDate":"14.01.2026"},{"month":"Jan","date":"2026-01-08","name":"நாகராஜன்","village":"தும்பூர் தாங்கல்","acres":2.5,"variety":"குண்டு","phone":"9994363699","plantDate":"12.01.2026"},{"month":"Jan","date":"2026-01-08","name":"சுரேஷ்","village":"தும்பூர் தாங்கல்","acres":1.4,"variety":"606","phone":"6380282174","plantDate":"09.02.2026"},{"month":"Jan","date":"2026-01-09","name":"விஜயராமன்","village":"திருக்கோவிலூர்","acres":4.0,"variety":"கோ51","phone":"7904124018","plantDate":"23.01.2026"},{"month":"Jan","date":"2026-01-10","name":"ஜெகநாதன்","village":"அரகண்டநல்லூர்","acres":2.5,"variety":"குண்டு","phone":"9486838999","plantDate":"12.01.2026"},{"month":"Jan","date":"2026-01-11","name":"கிருஷ்ணன்","village":"மேல்கச்சிராபட்டு","acres":3.0,"variety":"குண்டு","phone":"9585948165","plantDate":"21.01.2026"},{"month":"Jan","date":"2026-01-11","name":"விக்னேஷ்","village":"காட்டு பையூர்","acres":1.8,"variety":"குண்டு","phone":"8220418601","plantDate":"14.01.2026"},{"month":"Jan","date":"2026-01-12","name":"முணியப்பன்","village":"கல்லாலிபட்டு","acres":1.1,"variety":"குண்டு","phone":"8695416778","plantDate":"20.01..2026"},{"month":"Jan","date":"2026-01-12","name":"வேல்முருகன்","village":"தணிக்கலாம்பாடி","acres":4.5,"variety":"குண்டு","phone":"9976930133","plantDate":"15.01.2026"},{"month":"Jan","date":"2026-01-12","name":"ஏகாம்பரம்","village":"காட்டு பையூர்","acres":1.5,"variety":"குண்டு","phone":"7867936915","plantDate":"14.01.2026"},{"month":"Jan","date":"2026-01-12","name":"சிலம்பரசன்","village":"வரிக்கல்","acres":1.0,"variety":"குண்டு","phone":"8098311874","plantDate":"20.01.2026"},{"month":"Jan","date":"2026-01-12","name":"சரவணன்","village":"திருவண்ணாமலை, திருமலை பாலிடெக்னிக் அருகில்","acres":4.5,"variety":"குண்டு","phone":"9943689989","plantDate":"21.01.2026"},{"month":"Jan","date":"2026-01-14","name":"ரமேஷ்","village":"வேலியம்பாக்கம்","acres":3.0,"variety":"குண்டு","phone":"9787051161","plantDate":"02.02.2026"},{"month":"Jan","date":"2026-01-15","name":"சாந்தசீலன்","village":"சங்கீதமங்கலம்","acres":0.8,"variety":"குண்டு","phone":"7094744597","plantDate":"22.01.2026"},{"month":"Jan","date":"2026-01-18","name":"தரணி","village":"ஏழுசெம்பொன்","acres":5.0,"variety":"குண்டு","phone":"9789639775","plantDate":"05.02.2026"},{"month":"Jan","date":"2026-01-21","name":"சாந்தி ராமையா","village":"வரகூர், திருவண்ணாமலை","acres":1.2,"variety":"குண்டு","phone":"8940255129","plantDate":"26.01.2026"},{"month":"Jan","date":"2026-01-21","name":"தினகரன்","village":"ஆலம்பூண்டி, செஞ்சி","acres":2.6,"variety":"குண்டு","phone":"9176078101","plantDate":"23.01.2026"},{"month":"Jan","date":"2026-01-21","name":"சம்பத்","village":"நாடந்தல்","acres":1.9,"variety":"குண்டு","phone":"8838340021","plantDate":"05.02.2026"},{"month":"Jan","date":"2026-01-21","name":"சத்தியராஜ்","village":"வீரசோழபுரம்","acres":1.4,"variety":"கோ51","phone":"6384552520","plantDate":"22.01.2026"},{"month":"Jan","date":"2026-01-22","name":"சுரேஷ்","village":"வரிக்கல்","acres":1.2,"variety":"குண்டு","phone":"9585915385","plantDate":"13.02.2026"},{"month":"Jan","date":"2026-01-22","name":"ரவி","village":"தென்மாத்தூர்","acres":1.3,"variety":"குண்டு","phone":"9786740456","plantDate":"10.02.2026"},{"month":"Jan","date":"2026-01-23","name":"எத்திராஜ்","village":"குயவன்காடுவெட்டி","acres":1.0,"variety":"கோ51","phone":"7092185670","plantDate":"29.01.2026"},{"month":"Jan","date":"2026-01-23","name":"சீனிவாசன்","village":"சங்கீதமங்கலம்","acres":2.1,"variety":"குண்டு","phone":"9787509689","plantDate":"03.02.2026"},{"month":"Jan","date":"2026-01-23","name":"அழகேசன்","village":"ஒரத்தூர்","acres":1.7,"variety":"குண்டு","phone":"-","plantDate":"25.01.2026"},{"month":"Jan","date":"2026-01-23","name":"சரண்ராஜ்","village":"நல்லாலம், திண்டிவனம்","acres":2.0,"variety":"குண்டு","phone":"9790311505","plantDate":""},{"month":"Jan","date":"2026-01-27","name":"செந்தாமரைக்கண்ணன்","village":"பள்ளியந்தூர்","acres":2.86,"variety":"குண்டு","phone":"9080933436","plantDate":"06.02.2026"},{"month":"Jan","date":"2026-01-27","name":"முருகானந்தம்","village":"அரசலாபுரம்","acres":2.5,"variety":"குண்டு","phone":"7094716525","plantDate":"13.02.2026"},{"month":"Jan","date":"2026-01-27","name":"சரவணன்","village":"பில்ராம்பட்டு","acres":1.0,"variety":"குண்டு","phone":"8940680780","plantDate":"20.02.2026"},{"month":"Jan","date":"2026-01-28","name":"அச்சுதன்","village":"சங்கீதமங்கலம்","acres":2.0,"variety":"குண்டு","phone":"9498107427","plantDate":"07.02.2026"},{"month":"Jan","date":"2026-01-28","name":"சிவா","village":"காரணை பெரிச்சானூர்","acres":1.5,"variety":"கோ51","phone":"7019417936","plantDate":""},{"month":"Jan","date":"2026-01-28","name":"ஜான்விக்டர்","village":"சத்தியகண்டானூர்","acres":2.2,"variety":"கோ51","phone":"9047481519","plantDate":"21.02.2026"},{"month":"Jan","date":"2026-01-28","name":"சத்தியராஜ்","village":"காட்டு பையூர்","acres":1.4,"variety":"கோ51","phone":"6384552520","plantDate":"30.01.2026"},{"month":"Jan","date":"2026-01-28","name":"அருள்","village":"காங்கேயனூர்","acres":2.0,"variety":"குண்டு","phone":"8248999059","plantDate":"05.02.2026"},{"month":"Jan","date":"2026-01-29","name":"அய்யப்பன்","village":"ஏழுசெம்பொன்","acres":2.1,"variety":"குண்டு","phone":"9994022445","plantDate":"16.02.2026"},{"month":"Jan","date":"2026-01-29","name":"ராஜேஷ்","village":"நாச்சானந்தல்","acres":2.4,"variety":"606","phone":"9865857095","plantDate":"12.02.2026"},{"month":"Jan","date":"2026-01-29","name":"சண்முகசுந்தரம்","village":"நாடந்தல்","acres":1.0,"variety":"குண்டு","phone":"9344524109","plantDate":"16.02.2026"},{"month":"Jan","date":"2026-01-30","name":"பழனி","village":"ஒரத்தூர்","acres":1.1,"variety":"குண்டு","phone":"8754763957","plantDate":""},{"month":"Jan","date":"2026-01-30","name":"சேகர்","village":"புலிவந்தி","acres":1.6,"variety":"குண்டு","phone":"9941881312","plantDate":"16.02.2026"},{"month":"Jan","date":"2026-01-31","name":"அரி","village":"அனையேரி","acres":1.5,"variety":"606","phone":"9843697943","plantDate":"12.02.2026"},{"month":"Jan","date":"2026-01-31","name":"கலியமூர்த்தி","village":"காணை","acres":1.25,"variety":"குண்டு","phone":"9150844594","plantDate":""},{"month":"Feb","date":"2026-02-01","name":"குபேரன்","village":"அரும்பாக்கம்","acres":6.5,"variety":"குண்டு","phone":"9790613984","plantDate":""},{"month":"Feb","date":"2026-02-01","name":"அஷோக்","village":"கஞ்சனூர்","acres":2.25,"variety":"குண்டு","phone":"7305095630","plantDate":"23.02.2026"},{"month":"Feb","date":"2026-02-01","name":"சேட்டு","village":"ஆடையூர், திருவண்ணாமலை","acres":1.4,"variety":"குண்டு","phone":"9952562738","plantDate":"04.02.2026"},{"month":"Feb","date":"2026-02-02","name":"தங்கம்","village":"குண்டலபுலியூர்","acres":1.5,"variety":"குண்டு","phone":"9003833864","plantDate":"18.02.2026"},{"month":"Feb","date":"2026-02-02","name":"முருகன்","village":"மேல்காரணை","acres":2.0,"variety":"குண்டு","phone":"9751541592","plantDate":"13.02.2026"},{"month":"Feb","date":"2026-02-02","name":"தெய்வேந்திரன்","village":"உலகலாம்பூண்டி","acres":1.3,"variety":"குண்டு","phone":"8870143504","plantDate":"06.02.2026"},{"month":"Feb","date":"2026-02-03","name":"அய்யனார்","village":"முருக்கம்பாடி, மணலூர்பேட்டை","acres":1.4,"variety":"606","phone":"9626277370","plantDate":"15.02.2026"},{"month":"Feb","date":"2026-02-03","name":"அய்யப்பன்","village":"ஆலகிராமம்","acres":1.4,"variety":"குண்டு","phone":"9566007045","plantDate":""},{"month":"Feb","date":"2026-02-04","name":"குமார்","village":"உலகலாம்பூண்டி","acres":3.0,"variety":"கோ51","phone":"9597315382","plantDate":"20.02.2026"},{"month":"Feb","date":"2026-02-04","name":"சக்கரவர்த்தி","village":"பள்ளியந்தூர்","acres":0.7,"variety":"குண்டு","phone":"9787085744","plantDate":"04.03.2026"},{"month":"Feb","date":"2026-02-05","name":"SKP ஏழுமலை","village":"சம்மந்தனூர்","acres":1.0,"variety":"குண்டு","phone":"9986279621","plantDate":"21.02.2026"},{"month":"Feb","date":"2026-02-05","name":"குணசேகரன்","village":"சிட்டாம்பூண்டி","acres":1.0,"variety":"கோ51","phone":"9094430317","plantDate":""},{"month":"Feb","date":"2026-02-05","name":"ரமேஷ்","village":"நல்லான்பிள்ளைபெற்றாள்","acres":2.25,"variety":"குண்டு","phone":"9994192520","plantDate":"22.02.2026"},{"month":"Feb","date":"2026-02-06","name":"கண்ணன்","village":"நங்காத்தூர்","acres":2.2,"variety":"குண்டு","phone":"9655992878","plantDate":"01.03.2026"},{"month":"Feb","date":"2026-02-06","name":"கோவிந்தராஜன்","village":"அரும்பாக்கம்","acres":3.0,"variety":"குண்டு","phone":"7708614304","plantDate":"26.02.2026"},{"month":"Feb","date":"2026-02-06","name":"பாக்யா","village":"காட்டு அத்தியூர்","acres":1.0,"variety":"குண்டு","phone":"9842065130","plantDate":""},{"month":"Feb","date":"2026-02-06","name":"குமார்","village":"கல்லாலிபட்டு","acres":0.8,"variety":"கோ51","phone":"9095952882","plantDate":"25.02.2026"},{"month":"Feb","date":"2026-02-06","name":"கர்ணாமூர்த்தி","village":"கல்லாலிபட்டு","acres":0.6,"variety":"குண்டு","phone":"9543686111","plantDate":"25.02.2026"},{"month":"Feb","date":"2026-02-07","name":"சாந்தி","village":"மேலருங்குணம்","acres":1.7,"variety":"குண்டு","phone":"9159964740","plantDate":"06.03.2026"},{"month":"Feb","date":"2026-02-08","name":"கவியரசன்","village":"மேல்காரணை","acres":2.0,"variety":"குண்டு","phone":"9655413697","plantDate":"02.03.2026"},{"month":"Feb","date":"2026-02-08","name":"பொன்னன்","village":"அரும்பாக்கம், வேட்டவலம்","acres":2.0,"variety":"குண்டு","phone":"9942497562","plantDate":"01.03.2026"},{"month":"Feb","date":"2026-02-08","name":"ஏழுமலை","village":"அரும்பாக்கம், வேட்டவலம்","acres":2.5,"variety":"குண்டு","phone":"9962149981","plantDate":"28.02.2026"},{"month":"Feb","date":"2026-02-09","name":"கருணாகரன்","village":"அனையேரி","acres":1.3,"variety":"606","phone":"9952351159","plantDate":"07.03.2026"},{"month":"Feb","date":"2026-02-09","name":"பாலு","village":"புதூர், கஞ்சனூர்","acres":1.0,"variety":"606","phone":"9524650352","plantDate":"26.02.2026"},{"month":"Feb","date":"2026-02-09","name":"பரந்தாமன்","village":"கஞ்சனூர்","acres":1.9,"variety":"606","phone":"7339233093","plantDate":"02.03.2026"},{"month":"Feb","date":"2026-02-09","name":"நமச்சிவாயம்","village":"துத்திப்பட்டு","acres":1.3,"variety":"குண்டு","phone":"8110039264","plantDate":""},{"month":"Feb","date":"2026-02-09","name":"கண்ணம்மா","village":"டட்நகர்","acres":0.75,"variety":"குண்டு","phone":"8940309524","plantDate":"26.02.2026"},{"month":"Feb","date":"2026-02-09","name":"விஜி","village":"நல்லாப்பாளையம்","acres":3.0,"variety":"கோ51","phone":"77088 62235","plantDate":""},{"month":"Feb","date":"2026-02-09","name":"சுப்ரமணி","village":"ஆலம்பூண்டி","acres":1.0,"variety":"கோ51","phone":"96775 38090","plantDate":"20.02.2026"},{"month":"Feb","date":"2026-02-09","name":"சின்னதுரை","village":"சங்கீதமங்கலம்","acres":2.1,"variety":"குண்டு","phone":"9962643297","plantDate":"01.03.2026"},{"month":"Feb","date":"2026-02-10","name":"நாகப்பன்","village":"கஞ்சனூர்","acres":1.3,"variety":"குண்டு","phone":"9043581264","plantDate":"02.03.2026"},{"month":"Feb","date":"2026-02-10","name":"கோதண்டபானி","village":"மேல்காரணை","acres":1.0,"variety":"குண்டு","phone":"9751747768","plantDate":""},{"month":"Feb","date":"2026-02-10","name":"பலராமன்","village":"துத்திப்பட்டு","acres":2.8,"variety":"குண்டு","phone":"8220749243","plantDate":"04.03.2026"},{"month":"Feb","date":"2026-02-10","name":"ஜெகதீசன்","village":"ஈச்சங்குப்பம்","acres":1.87,"variety":"குண்டு","phone":"9524012900","plantDate":"02.03.2026"},{"month":"Feb","date":"2026-02-11","name":"சம்பத்","village":"காம்பட்டு, திருவண்ணாமலை","acres":2.5,"variety":"குண்டு","phone":"9442671455","plantDate":"01.03.2026"},{"month":"Feb","date":"2026-02-11","name":"செல்வராஜ்","village":"கல்யாணபூண்டி","acres":0.8,"variety":"குண்டு","phone":"7639704810","plantDate":""},{"month":"Feb","date":"2026-02-11","name":"நாகராஜன்","village":"அத்தியூர் திருக்கை","acres":2.25,"variety":"606","phone":"6380699307","plantDate":"04.03.2026"},{"month":"Feb","date":"2026-02-11","name":"செல்லப்பன்","village":"நாச்சிப்பட்டு, திருவண்ணாமலை","acres":2.0,"variety":"குண்டு","phone":"7449167780","plantDate":"26.02.2026"},{"month":"Feb","date":"2026-02-11","name":"பாலு","village":"பழையகருவாச்சி","acres":4.0,"variety":"கோ51","phone":"8940468173","plantDate":"03.03.2026"},{"month":"Feb","date":"2026-02-11","name":"இளங்கோவன்","village":"அரும்பாக்கம்","acres":2.4,"variety":"குண்டு","phone":"8095342466","plantDate":""},{"month":"Feb","date":"2026-02-12","name":"கிருஷ்ணன்","village":"வேலியம்பாக்கம், திருவண்ணாமலை","acres":0.8,"variety":"கோ51","phone":"9047663476","plantDate":"15.02.2026"},{"month":"Feb","date":"2026-02-12","name":"அரியான்","village":"மேலருங்குணம்","acres":1.4,"variety":"606","phone":"9025924084","plantDate":"08.03.2026"},{"month":"Feb","date":"2026-02-13","name":"சுரேஷ்","village":"வேலியந்தல்","acres":2.2,"variety":"கோ51","phone":"9487995169","plantDate":"07.03.2026"},{"month":"Feb","date":"2026-02-13","name":"சண்முகம்","village":"வேலியந்தல்","acres":2.0,"variety":"குண்டு","phone":"9952741151","plantDate":""},{"month":"Feb","date":"2026-02-13","name":"உதயகுமார்","village":"ராஜாப்பாளையம், திருவண்ணாமலை","acres":2.0,"variety":"குண்டு","phone":"8072311121","plantDate":""},{"month":"Feb","date":"2026-02-13","name":"வெங்கடேசன்","village":"பாலப்பட்டு","acres":1.1,"variety":"குண்டு","phone":"98409 96215","plantDate":"01.03.2026"},{"month":"Feb","date":"2026-02-13","name":"ஆறுமுகம்","village":"நாடந்தல்","acres":0.6,"variety":"குண்டு","phone":"8953843052","plantDate":"03.03.2026"},{"month":"Feb","date":"2026-02-14","name":"ராஜபாண்டியன்","village":"நாரேரிக்குப்பம்","acres":2.25,"variety":"குண்டு","phone":"9789149170","plantDate":""},{"month":"Feb","date":"2026-02-14","name":"ராஜபாண்டியன்","village":"நாரேரிக்குப்பம்","acres":0.5,"variety":"606","phone":"9789149170","plantDate":""},{"month":"Feb","date":"2026-02-14","name":"அண்ணாதுரை","village":"வெள்ளையாம்பட்டு","acres":2.65,"variety":"கோ51","phone":"7010719024","plantDate":"08.03.2026"},{"month":"Feb","date":"2026-02-14","name":"ராஜசேகர்","village":"வெள்ளையாம்பட்டு","acres":4.45,"variety":"கோ51","phone":"7010719024","plantDate":""},{"month":"Feb","date":"2026-02-14","name":"முருகேசன்","village":"கரிக்கலாம்பாடி","acres":2.0,"variety":"குண்டு","phone":"9486437607","plantDate":"25.02.2026"},{"month":"Feb","date":"2026-02-15","name":"சாந்தி","village":"உலகலாம்பூண்டி","acres":1.5,"variety":"கோ51","phone":"8825712916","plantDate":"07.03.2026"},{"month":"Feb","date":"2026-02-15","name":"தேசிங்கு","village":"உலகலாம்பூண்டி","acres":1.2,"variety":"கோ51","phone":"8825712916","plantDate":"07.03.2026"},{"month":"Feb","date":"2026-02-15","name":"ராஜா","village":"கஸ்பாகாரணை","acres":1.05,"variety":"குண்டு","phone":"9003740515","plantDate":"08.03.2026"},{"month":"Feb","date":"2026-02-15","name":"பவுன்குமார்","village":"கீரனூர், திருவண்ணாமலை","acres":2.9,"variety":"குண்டு","phone":"8838524690","plantDate":"04.03.2026"},{"month":"Feb","date":"2026-02-15","name":"முருகன்","village":"தென்புதுப்பட்டு","acres":6.0,"variety":"கோ51","phone":"8524937708","plantDate":"06.03.2026"},{"month":"Feb","date":"2026-02-15","name":"முருகன்","village":"மேல்புத்தேந்தல்","acres":4.0,"variety":"குண்டு","phone":"8825850227","plantDate":"05.03.2026"},{"month":"Feb","date":"2026-02-16","name":"சம்பத்குமார்","village":"கோணலூர், திருவண்ணாமலை","acres":2.5,"variety":"குண்டு","phone":"9940857133","plantDate":""},{"month":"Feb","date":"2026-02-17","name":"பெருமாள்","village":"தர்மபுரி தாங்கல்","acres":2.1,"variety":"குண்டு","phone":"7094574528","plantDate":"03.03.2026"},{"month":"Feb","date":"2026-02-17","name":"தாமோதரன்","village":"ராஜப்பாளையம்","acres":4.2,"variety":"குண்டு","phone":"9945804964","plantDate":"05.03.2026"},{"month":"Feb","date":"2026-02-17","name":"மணோகரன்","village":"காம்பட்டு, திருவண்ணாமலை","acres":4.2,"variety":"606","phone":"6374096684","plantDate":"08.03.2026"},{"month":"Feb","date":"2026-02-17","name":"சீனிவாசன்","village":"துத்திப்பட்டு","acres":2.3,"variety":"கோ51","phone":"9952570413","plantDate":""},{"month":"Feb","date":"2026-02-18","name":"அரிகிருஷ்ணன்","village":"பாலப்பட்டு","acres":3.3,"variety":"குண்டு","phone":"9790343961","plantDate":""},{"month":"Feb","date":"2026-02-18","name":"ரமேஷ்","village":"பில்ராம்பட்டு","acres":1.0,"variety":"குண்டு","phone":"9659170455","plantDate":""},{"month":"Feb","date":"2026-02-18","name":"நவீன்","village":"அரும்பாக்கம்","acres":0.6,"variety":"குண்டு","phone":"8637638393","plantDate":"01.03.2026"},{"month":"Feb","date":"2026-02-19","name":"செல்வமணி","village":"மூலநெல்லிமலை","acres":2.0,"variety":"606","phone":"9843129832","plantDate":""},{"month":"Feb","date":"2026-02-19","name":"பச்சையப்பன்","village":"அனந்தபுரம்","acres":1.25,"variety":"606","phone":"9629583808","plantDate":""},{"month":"Feb","date":"2026-02-20","name":"சத்தியமூர்த்தி","village":"போரூர்","acres":2.0,"variety":"கோ51","phone":"9994029290","plantDate":"07.03.2026"},{"month":"Feb","date":"2026-02-20","name":"தினேஷ்","village":"மாதம்பூண்டி","acres":1.2,"variety":"குண்டு","phone":"9655675521","plantDate":"06.03.2026"},{"month":"Feb","date":"2026-02-20","name":"மேகநாதன்","village":"கீழ்வாலை","acres":2.0,"variety":"கோ51","phone":"9655830429","plantDate":""},{"month":"Feb","date":"2026-02-20","name":"எட்வின்பால்","village":"வரிக்கல்","acres":1.0,"variety":"குண்டு","phone":"9629313059","plantDate":""},{"month":"Feb","date":"2026-02-21","name":"மணி","village":"மேலருங்குணம்","acres":1.1,"variety":"குண்டு","phone":"9751942837","plantDate":"08.03.2026"},{"month":"Feb","date":"2026-02-21","name":"ராஜேந்திரன்","village":"நாச்சிப்பட்டு, திருவண்ணாமலை","acres":3.0,"variety":"குண்டு","phone":"9655677461","plantDate":""},{"month":"Feb","date":"2026-02-21","name":"மூர்த்தி","village":"நேமூர்","acres":0.36,"variety":"606","phone":"8056599262","plantDate":"02.03.2026"},{"month":"Feb","date":"2026-02-21","name":"அய்யப்பன்","village":"உலகலாம்பூண்டி","acres":1.0,"variety":"கோ51","phone":"6384719381","plantDate":"04.03.2026"},{"month":"Feb","date":"2026-02-21","name":"பழனிச்சாமி","village":"நங்காத்தூர்","acres":2.5,"variety":"குண்டு","phone":"9626330751","plantDate":""},{"month":"Feb","date":"2026-02-21","name":"தசரதன்","village":"காரை","acres":5.0,"variety":"குண்டு","phone":"9789587665","plantDate":""},{"month":"Feb","date":"2026-02-22","name":"சேகர்","village":"மாதம்பூண்டி","acres":4.0,"variety":"குண்டு","phone":"8610254053","plantDate":""},{"month":"Feb","date":"2026-02-22","name":"ராமச்சந்திரன்","village":"வெள்ளேரிபட்டு","acres":5.0,"variety":"கோ51","phone":"9943018648","plantDate":""},{"month":"Feb","date":"2026-02-23","name":"வேலு","village":"உலகலாம்பூண்டி","acres":3.0,"variety":"கோ51","phone":"9790499649","plantDate":""},{"month":"Feb","date":"2026-02-23","name":"முருகன்","village":"காட்டு அத்தியூர்","acres":1.0,"variety":"606","phone":"8098705129","plantDate":""},{"month":"Feb","date":"2026-02-23","name":"கண்ணன்","village":"மங்கலபுரம்","acres":0.6,"variety":"606","phone":"9360025688","plantDate":""},{"month":"Feb","date":"2026-02-24","name":"இளங்கோவன்","village":"சேத்தூர்","acres":3.5,"variety":"குண்டு","phone":"9943981575","plantDate":""},{"month":"Feb","date":"2026-02-24","name":"தனசேகரன்","village":"பெரியசெவலை","acres":1.1,"variety":"குண்டு","phone":"7200036896","plantDate":"27.02.2026"},{"month":"Feb","date":"2026-02-24","name":"பிரபு","village":"தும்பூர் தாங்கல்","acres":4.0,"variety":"குண்டு","phone":"8015407723","plantDate":""},{"month":"Feb","date":"2026-02-24","name":"மணிகண்டன்","village":"தும்பூர் தாங்கல்","acres":4.0,"variety":"குண்டு","phone":"9894145682","plantDate":""},{"month":"Feb","date":"2026-02-24","name":"கோவிந்தன்","village":"வெள்ளேரிபட்டு","acres":2.0,"variety":"குண்டு","phone":"9585308335","plantDate":""},{"month":"Feb","date":"2026-02-24","name":"அண்ணாதுரை","village":"நாடந்தல்","acres":3.0,"variety":"குண்டு","phone":"9442809432","plantDate":""},{"month":"Feb","date":"2026-02-25","name":"சுக்குராஜ்","village":"ஒதியத்தூர்","acres":1.0,"variety":"குண்டு","phone":"9791911583","plantDate":""},{"month":"Feb","date":"2026-02-25","name":"மணிவண்ணன்","village":"உடையாநத்தம்","acres":1.5,"variety":"606","phone":"8489304491","plantDate":""},{"month":"Feb","date":"2026-02-26","name":"முருகன்","village":"தும்பூர் தாங்கல்","acres":2.5,"variety":"குண்டு","phone":"9342504237","plantDate":""},{"month":"Feb","date":"2026-02-26","name":"வேலு","village":"நாரேரிக்குப்பம், ரெட்டணை","acres":3.5,"variety":"குண்டு","phone":"9626098812","plantDate":""},{"month":"Feb","date":"2026-02-26","name":"அய்யப்பன்","village":"ஏழுசெம்பொன்","acres":0.75,"variety":"குண்டு","phone":"7010261226","plantDate":"02.03.2026"},{"month":"Feb","date":"2026-02-27","name":"ரஜினி","village":"கஸ்பாகாரணை","acres":1.0,"variety":"குண்டு","phone":"9791640990","plantDate":"08.03.2026"},{"month":"Feb","date":"2026-02-27","name":"மோகன்","village":"நங்காத்தூர்","acres":1.0,"variety":"குண்டு","phone":"9445917513","plantDate":""},{"month":"Feb","date":"2026-02-27","name":"ரவீந்திரன்","village":"அரும்பாக்கம்","acres":0.8,"variety":"குண்டு","phone":"8754202539","plantDate":""},{"month":"Feb","date":"2026-02-28","name":"தனபால்","village":"புலிவந்தி","acres":3.0,"variety":"கோ51","phone":"9940213351","plantDate":""},{"month":"Feb","date":"2026-02-27","name":"அய்யனார்","village":"உடையாநத்தம்","acres":1.0,"variety":"606","phone":"9626712201","plantDate":""},{"month":"Feb","date":"2026-02-27","name":"ரவி","village":"ஏழுசெம்பொன்","acres":1.0,"variety":"குண்டு","phone":"8940973284","plantDate":""},{"month":"Feb","date":"2026-02-27","name":"ஞானமுத்து","village":"கீழ்கச்சிராப்பட்டு, திருவண்ணாமலை","acres":1.0,"variety":"606","phone":"8438620723","plantDate":""},{"month":"Feb","date":"2026-02-28","name":"சிலம்பரசன்","village":"மாதம்பூண்டி, திருவண்ணாமலை","acres":1.2,"variety":"குண்டு","phone":"9655318367","plantDate":""},{"month":"Feb","date":"2026-02-28","name":"செல்வம்","village":"அடங்குணம்","acres":3.0,"variety":"குண்டு","phone":"9751735089","plantDate":""},{"month":"Feb","date":"2026-02-28","name":"சாந்தலிங்கம்","village":"நாரேரிக்குப்பம்","acres":1.2,"variety":"குண்டு","phone":"9488813025","plantDate":"02.03.2026"},{"month":"Feb","date":"2026-02-28","name":"பாரதி","village":"கொசப்பாளையம்","acres":2.5,"variety":"குண்டு","phone":"9360731624","plantDate":""},{"month":"Feb","date":"2026-02-28","name":"மருதப்பன்","village":"அகரம்","acres":2.0,"variety":"குண்டு","phone":"9865706868","plantDate":""},{"month":"Mar","date":"2026-03-01","name":"பரசுராமன்","village":"நாரேரிக்குப்பம், ரெட்டணை","acres":3.5,"variety":"குண்டு","phone":"9362761628","plantDate":""},{"month":"Mar","date":"2026-03-01","name":"பிரபாகரன்","village":"வேம்பி","acres":3.0,"variety":"குண்டு","phone":"8754343341","plantDate":""},{"month":"Mar","date":"2026-03-01","name":"மண்மதன்","village":"வேம்பி","acres":3.0,"variety":"குண்டு","phone":"8754343341","plantDate":""},{"month":"Mar","date":"2026-03-01","name":"பிரியா","village":"அனந்தபுரம்","acres":1.0,"variety":"606","phone":"8098934700","plantDate":"04.03.2026"},{"month":"Mar","date":"2026-03-01","name":"பழனிவேல்","village":"கண்டாச்சிபுரம்","acres":1.5,"variety":"கோ51","phone":"9750403060","plantDate":""},{"month":"Mar","date":"2026-03-01","name":"தாமோதரன்","village":"வரிக்கல்","acres":1.2,"variety":"குண்டு","phone":"6379811921","plantDate":"08.03.2026"},{"month":"Mar","date":"2026-03-02","name":"குணசேகரன்","village":"ஆசூர்","acres":4.5,"variety":"குண்டு","phone":"9791598490","plantDate":""},{"month":"Mar","date":"2026-03-02","name":"பச்சையப்பன்","village":"பேரணி","acres":2.5,"variety":"குண்டு","phone":"8825803104","plantDate":""},{"month":"Mar","date":"2026-03-02","name":"பச்சையப்பன்","village":"பேரணி","acres":0.5,"variety":"606","phone":"8825803104","plantDate":""},{"month":"Mar","date":"2026-03-02","name":"தனசேகரன்","village":"பழையகருவாச்சி","acres":4.0,"variety":"கோ51","phone":"9787876593","plantDate":""},{"month":"Mar","date":"2026-03-02","name":"தனசேகரன்","village":"பழையகருவாச்சி","acres":0.4,"variety":"606","phone":"9787876593","plantDate":""},{"month":"Mar","date":"2026-03-02","name":"ராஜேந்திரன்","village":"வெள்ளையாம்பட்டு","acres":1.9,"variety":"கோ51","phone":"8531059990","plantDate":""},{"month":"Mar","date":"2026-03-02","name":"எழில்முருகன்","village":"கல்லாயி சொரத்தூர் வேட்டவலம்","acres":3.0,"variety":"குண்டு","phone":"9842854820","plantDate":"03.03.2026"},{"month":"Mar","date":"2026-03-02","name":"ராதாகிருஷ்ணன்","village":"பேரணி","acres":3.0,"variety":"குண்டு","phone":"8098292747","plantDate":""},{"month":"Mar","date":"2026-03-02","name":"கண்ணன்","village":"வேம்பி","acres":2.0,"variety":"குண்டு","phone":"9585539963","plantDate":""},{"month":"Mar","date":"2026-03-02","name":"கமலக்கண்ணன்","village":"கண்டாச்சிபுரம்","acres":2.0,"variety":"கோ51","phone":"8778957397","plantDate":""},{"month":"Mar","date":"2026-03-04","name":"கலைவாணி","village":"காரை","acres":1.0,"variety":"குண்டு","phone":"8925371630","plantDate":""},{"month":"Mar","date":"2026-03-04","name":"சின்னையா","village":"கல்யாணபூண்டி","acres":1.0,"variety":"குண்டு","phone":"9087846168","plantDate":""},{"month":"Mar","date":"2026-03-04","name":"சக்திவேல்","village":"பள்ளியந்தூர்","acres":1.0,"variety":"குண்டு","phone":"9092787663","plantDate":""},{"month":"Mar","date":"2026-03-04","name":"ராஜசேகர்","village":"குண்டலபுலியூர்","acres":2.5,"variety":"குண்டு","phone":"9790412893","plantDate":""},{"month":"Mar","date":"2026-03-04","name":"வினான் வாத்தியார்","village":"நங்காத்தூர்","acres":1.0,"variety":"குண்டு","phone":"9443110266","plantDate":""},{"month":"Mar","date":"2026-03-05","name":"மணிகண்டன்","village":"கோழிப்பண்ணை","acres":1.45,"variety":"குண்டு","phone":"9566687316","plantDate":""},{"month":"Mar","date":"2026-03-05","name":"ரமேஷ்","village":"புலிவந்தி","acres":3.0,"variety":"கோ51","phone":"9345563553","plantDate":""},{"month":"Mar","date":"2026-03-06","name":"திருவேங்கடம்","village":"வரிக்கல்","acres":1.8,"variety":"கோ51","phone":"9943623816","plantDate":""},{"month":"Mar","date":"2026-03-06","name":"சுரேஷ்","village":"வேம்பி","acres":1.2,"variety":"குண்டு","phone":"9952588428","plantDate":""},{"month":"Mar","date":"2026-03-06","name":"அசாருதீன்","village":"அரகண்டநல்லூர்","acres":3.0,"variety":"கோ51","phone":"9488233241","plantDate":""}];
+
+let allRows=[], filtered=[], charts={};
+let sCol='date', sDir=1, pg=1;
+const PER=25;
+
+// ── PALETTE ──
+const P = {
+  em:  'rgba(26,122,94,',
+  gd:  'rgba(184,134,11,',
+  co:  'rgba(192,57,43,',
+  ind: 'rgba(44,62,122,',
+  pu:  'rgba(124,58,237,'
+};
+
+// ── PARTICLES ──
+function spawnParticles() {
+  const container = document.getElementById('particles');
+  const colors = ['rgba(26,122,94,0.25)','rgba(184,134,11,0.2)','rgba(44,62,122,0.18)','rgba(192,57,43,0.15)'];
+  for (let i=0; i<28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 4 + Math.random()*10;
+    const x = Math.random()*100, y = Math.random()*100;
+    const dx = (Math.random()-0.5)*200, dy = -(80+Math.random()*200);
+    const dur = 8+Math.random()*16, del = Math.random()*-20;
+    const op = 0.15+Math.random()*0.25;
+    p.style.cssText = `width:${size}px;height:${size}px;left:${x}%;top:${y}%;
+      background:${colors[i%colors.length]};
+      --dur:${dur}s;--delay:${del}s;--dx:${dx}px;--dy:${dy}px;--op:${op}`;
+    container.appendChild(p);
+  }
+}
+
+// ── LIVE DATE SIDEBAR ──
+function updateDateSidebar() {
+  const now = new Date();
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('df-day').textContent = String(now.getDate()).padStart(2,'0');
+  document.getElementById('df-mon').textContent = months[now.getMonth()];
+  document.getElementById('df-yr').textContent  = now.getFullYear();
+}
+
+// ── PASSING STRIP (left sidebar) ──
+function buildPassingStrip(rows) {
+  const done  = rows.filter(r=>r.plantDate).length;
+  const acres = rows.reduce((s,r)=>s+r.acres,0);
+  const mc    = {Jan:0,Feb:0,Mar:0};
+  rows.forEach(r=>mc[r.month]++);
+  const items = [
+    {val:rows.length, lbl:'FARMERS',     color:'var(--emerald)', dot:'#1a7a5e', delay:'0s'},
+    {val:Math.round(acres), lbl:'ACRES', color:'var(--gold2)',   dot:'#d4a017', delay:'0.5s'},
+    {val:done,  lbl:'PLANTED',           color:'var(--ind2)',    dot:'#4a60c8', delay:'1s'},
+    {val:mc.Jan,lbl:'JAN ORDERS',        color:'var(--coral2)',  dot:'#e74c3c', delay:'1.5s'},
+  ];
+  document.getElementById('passStrip').innerHTML = items.map(it=>`
+    <div class="ps-item" style="--psd:${it.delay}">
+      <div class="ps-dot" style="background:${it.dot}"></div>
+      <div>
+        <div class="ps-num" style="color:${it.color}">${it.val}</div>
+        <div class="ps-text">${it.lbl}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── TICKER ──
+function buildTicker(rows) {
+  const done  = rows.filter(r=>r.plantDate).length;
+  const acres = rows.reduce((s,r)=>s+r.acres,0);
+  const va    = {};
+  rows.forEach(r=>{const v=r.variety.trim();va[v]=(va[v]||0)+1});
+  const items = [
+    `Total Farmers <b>${rows.length}</b>`,
+    `Total Acres <b>${acres.toFixed(1)}</b>`,
+    `Planted <b>${done}</b>`,
+    `Pending <b>${rows.length-done}</b>`,
+    `குண்டு <b>${va['குண்டு']||0} farmers</b>`,
+    `606 Variety <b>${va['606']||0} farmers</b>`,
+    `கோ51 Variety <b>${va['கோ51']||0} farmers</b>`,
+    `Jan Orders <b>62</b>`,
+    `Feb Orders <b>${rows.filter(r=>r.month==='Feb').length}</b>`,
+    `Mar Orders <b>${rows.filter(r=>r.month==='Mar').length}</b>`,
+    `SPN Agri Farm Service <b>2026</b>`,
+    `Owner: <b>Lakshmi Narayanan</b>`,
+    `GSTN: <b>33BTSPN1460P1Z2</b>`,
+  ];
+  // duplicate for infinite scroll
+  const html = [...items,...items].map(t=>`<span class="ticker-item">${t}</span><span class="ticker-sep">◆</span>`).join('');
+  document.getElementById('ticker').innerHTML = html;
+}
+
+// ── LOAD ──
+async function init() {
+  const btn = document.getElementById('syncBtn');
+  btn.disabled=true; btn.textContent='↻…';
+  try {
+    const res = await fetch(SHEET+'&t='+Date.now(),{cache:'no-store'});
+    if (!res.ok) throw new Error('Sheet unavailable');
+    const csv = await res.text();
+    const parsed = parseCSV(csv);
+    if (parsed.length > 20) {
+      allRows = parsed;
+      document.getElementById('liveLabel').textContent='SYNCED';
+      document.getElementById('syncTag').textContent='Live · '+new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+    } else throw new Error('Sparse data');
+  } catch(e) {
+    allRows = FALLBACK;
+    document.getElementById('liveLabel').textContent='READY';
+    document.getElementById('syncTag').textContent='Jan – Mar 2026 · 194 records';
+  }
+  updateHero();
+  buildPassingStrip(allRows);
+  buildTicker(allRows);
+  setupCharts();
+  renderCharts();
+  applyF();
+  initReveal();
+  btn.disabled=false; btn.textContent='↻ Refresh';
+}
+
+// ── CSV PARSER ──
+function parseCSV(csv) {
+  const lines=csv.trim().split('\n');
+  const rows=[]; 
+  const SKIP=['மொத்தம்','மொத்த Order','குண்டு','606','கோ51','Total'];
+  const SM={'1':'Jan','2':'Feb','3':'Mar'};
+  lines.forEach((line,i)=>{
+    if(i===0)return;
+    const cols=line.split(',').map(c=>c.replace(/^"|"$/g,'').trim());
+    const name=cols[1]||'';
+    if(!name||name.length<2)return;
+    if(SKIP.some(s=>name.includes(s)))return;
+    const acres=parseFloat(cols[3]);
+    if(isNaN(acres)||acres<=0||acres>200)return;
+    const ds=cols[0]||'';
+    const mo=ds.split('-')[1]||ds.split('/')[1]||'';
+    const mon=SM[String(parseInt(mo))]||'Jan';
+    const pd=cols[6]||'';
+    rows.push({month:mon,date:ds.slice(0,10),name,village:cols[2]||'',acres,variety:cols[4]||'',phone:cols[5]||'',plantDate:/\d/.test(pd)?pd:''});
+  });
+  return rows;
+}
+
+// ── HERO COUNTERS ──
+function updateHero(){
+  const tot=allRows.length;
+  const acres=allRows.reduce((s,r)=>s+r.acres,0);
+  const done=allRows.filter(r=>r.plantDate).length;
+  cnt('hF',tot); cnt('hA',Math.round(acres)); cnt('hD',done); cnt('hP',tot-done);
+}
+function cnt(id,target){
+  const el=document.getElementById(id); if(!el)return;
+  let c=0; const step=Math.ceil(target/55);
+  const t=setInterval(()=>{c=Math.min(c+step,target);el.textContent=c;if(c>=target)clearInterval(t);},18);
+}
+
+// ── CHARTS ──
+function setupCharts(){
+  Chart.defaults.color='#6b7a8d';
+  Chart.defaults.font.family='Plus Jakarta Sans';
+  Chart.defaults.font.size=11;
+}
+
+const tooltipDefaults = {
+  backgroundColor:'rgba(15,25,35,0.95)',
+  borderColor:'rgba(26,122,94,0.25)',borderWidth:1,
+  titleColor:'#f4f1eb',bodyColor:'#8a9aaa',
+  titleFont:{family:'Playfair Display',size:13,weight:'bold'},
+  bodyFont:{family:'JetBrains Mono',size:11},
+  padding:12,cornerRadius:10
+};
+
+function mkC(id,type,data,extra={}){
+  if(charts[id])charts[id].destroy();
+  const ctx=document.getElementById(id);if(!ctx)return;
+  charts[id]=new Chart(ctx,{type,data,options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#6b7a8d',font:{family:'Plus Jakarta Sans',size:10},padding:10}},tooltip:tooltipDefaults},
+    scales:(type==='bar'||type==='line')?{
+      x:{ticks:{color:'#a8b4c0',font:{family:'JetBrains Mono',size:9}},grid:{color:'rgba(15,25,35,0.05)'},border:{color:'rgba(15,25,35,0.08)'}},
+      y:{ticks:{color:'#a8b4c0',font:{family:'JetBrains Mono',size:9}},grid:{color:'rgba(15,25,35,0.05)'},border:{color:'rgba(15,25,35,0.08)'},beginAtZero:true}
+    }:undefined,
+    animation:{duration:900,easing:'easeOutQuart'},
+    ...extra
+  }});
+}
+
+function renderCharts(){
+  const mc={Jan:0,Feb:0,Mar:0};
+  allRows.forEach(r=>mc[r.month]++);
+  mkC('cM','bar',{
+    labels:['January','February','March'],
+    datasets:[{label:'Farmers',data:[mc.Jan,mc.Feb,mc.Mar],
+      backgroundColor:[P.em+'0.82)',P.gd+'0.78)',P.co+'0.72)'],
+      borderColor:[P.em+'1)',P.gd+'1)',P.co+'0.9)'],
+      borderWidth:1.5,borderRadius:10,borderSkipped:false}]
+  });
+  const va={};
+  allRows.forEach(r=>{const v=r.variety.trim();va[v]=(va[v]||0)+r.acres;});
+  const ve=Object.entries(va).sort((a,b)=>b[1]-a[1]);
+  mkC('cV','doughnut',{
+    labels:ve.map(([v,a])=>v+' ('+a.toFixed(1)+'ac)'),
+    datasets:[{data:ve.map(([,a])=>a),
+      backgroundColor:[P.em+'0.82)',P.gd+'0.78)',P.pu+'0.72)',P.ind+'0.7)'],
+      borderWidth:3,borderColor:'#fafaf8',hoverOffset:10}]
+  },{plugins:{legend:{position:'right',labels:{color:'#6b7a8d',font:{family:'Plus Jakarta Sans',size:10},padding:10}}}});
+  const done=allRows.filter(r=>r.plantDate).length;
+  mkC('cS','pie',{
+    labels:['Planted','Pending'],
+    datasets:[{data:[done,allRows.length-done],
+      backgroundColor:[P.em+'0.82)',P.gd+'0.7)'],
+      borderWidth:3,borderColor:'#fafaf8'}]
+  },{plugins:{legend:{position:'bottom',labels:{color:'#6b7a8d',font:{family:'Plus Jakarta Sans',size:10},padding:12}}}});
+  const ma={Jan:0,Feb:0,Mar:0};
+  allRows.forEach(r=>ma[r.month]+=r.acres);
+  mkC('cA','bar',{
+    labels:['Jan','Feb','Mar'],
+    datasets:[{label:'Acres',data:[+ma.Jan.toFixed(1),+ma.Feb.toFixed(1),+ma.Mar.toFixed(1)],
+      backgroundColor:[P.co+'0.78)',P.gd+'0.72)',P.ind+'0.7)'],
+      borderRadius:8,borderSkipped:false}]
+  });
+  const vc={};
+  allRows.forEach(r=>{const v=(r.village||'').split(',')[0].trim();if(v)vc[v]=(vc[v]||0)+1;});
+  const tv=Object.entries(vc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  mkC('cVil','bar',{
+    labels:tv.map(([v])=>v.length>14?v.slice(0,14)+'…':v),
+    datasets:[{label:'Farmers',data:tv.map(([,c])=>c),
+      backgroundColor:P.ind+'0.78)',borderRadius:6,borderSkipped:false}]
+  },{indexAxis:'y'});
+  const dc={};
+  allRows.forEach(r=>{dc[r.date]=(dc[r.date]||0)+1;});
+  const days=Object.keys(dc).sort();
+  mkC('cT','line',{
+    labels:days.map(d=>d.slice(5)),
+    datasets:[{label:'Orders/Day',data:days.map(d=>dc[d]),
+      borderColor:'rgba(26,122,94,0.9)',backgroundColor:'rgba(26,122,94,0.07)',
+      borderWidth:2.5,pointRadius:3,pointBackgroundColor:'rgba(26,122,94,1)',
+      fill:true,tension:0.4}]
+  });
+}
+
+// ── TABLE ──
+function applyF(){
+  const q=document.getElementById('q').value.toLowerCase().trim();
+  const fm=document.getElementById('fm').value;
+  const fv=document.getElementById('fv').value;
+  const fs=document.getElementById('fs').value;
+  filtered=allRows.filter(r=>{
+    if(fm&&r.month!==fm)return false;
+    if(fv&&!(r.variety||'').includes(fv))return false;
+    if(fs==='done'&&!r.plantDate)return false;
+    if(fs==='pend'&&r.plantDate)return false;
+    if(q&&!(r.name||'').includes(q)&&!(r.village||'').toLowerCase().includes(q)&&!(r.phone||'').includes(q)&&!(r.variety||'').toLowerCase().includes(q))return false;
+    return true;
+  });
+  filtered.sort((a,b)=>{
+    if(sCol==='_i')return 0;
+    if(sCol==='acres')return(a.acres-b.acres)*sDir;
+    return String(a[sCol]||'').localeCompare(String(b[sCol]||''),'ta')*sDir;
+  });
+  pg=1;renderTable();
+  document.getElementById('showing').textContent=filtered.length;
+  document.getElementById('total').textContent=allRows.length;
+}
+function sb(col){
+  sDir=(sCol===col)?-sDir:1;sCol=col;
+  document.querySelectorAll('th').forEach(t=>t.classList.remove('asc','desc'));
+  const cols=['_i','month','date','name','village','acres','variety','plantDate','phone','status'];
+  const idx=cols.indexOf(col);
+  const ths=document.querySelectorAll('thead th');
+  if(ths[idx])ths[idx].classList.add(sDir===1?'asc':'desc');
+  applyF();
+}
+function vchip(v){
+  const s=(v||'').trim();
+  if(s.includes('குண்டு'))return`<span class="chip vk">குண்டு</span>`;
+  if(s==='606')return`<span class="chip v6">606</span>`;
+  if(s.includes('கோ51')||s.includes('கோ 51'))return`<span class="chip vc2">கோ51</span>`;
+  return`<span class="chip vu">${s||'—'}</span>`;
+}
+function mchip(m){return`<span class="mc ${{Jan:'mj',Feb:'mf',Mar:'mm'}[m]||''}">${m}</span>`;}
+function renderTable(){
+  const s=(pg-1)*PER;
+  document.getElementById('tbody').innerHTML=filtered.slice(s,s+PER).map((r,i)=>`
+    <tr>
+      <td class="tm">${s+i+1}</td><td>${mchip(r.month)}</td>
+      <td class="tm">${(r.date||'').slice(5).replace('-','/')}</td>
+      <td class="tnm">${r.name||'—'}</td>
+      <td class="tvl" title="${r.village||''}">${(r.village||'').length>22?(r.village||'').slice(0,22)+'…':(r.village||'—')}</td>
+      <td class="tac">${r.acres}</td><td>${vchip(r.variety)}</td>
+      <td class="tm">${r.plantDate||'—'}</td>
+      <td class="tm" style="font-size:.71rem">${r.phone||'—'}</td>
+      <td>${r.plantDate?'<span class="sc sdone">● Planted</span>':'<span class="sc spend">○ Pending</span>'}</td>
+    </tr>`).join('');
+  const pages=Math.ceil(filtered.length/PER);
+  if(pages<=1){document.getElementById('pager').innerHTML='';return;}
+  let h=`<button class="pgb" onclick="goP(${pg-1})" ${pg===1?'disabled':''}>‹</button>`;
+  for(let i=1;i<=pages;i++){
+    if(i===1||i===pages||Math.abs(i-pg)<=2)h+=`<button class="pgb ${i===pg?'on':''}" onclick="goP(${i})">${i}</button>`;
+    else if(Math.abs(i-pg)===3)h+=`<span style="padding:0 4px;color:var(--light)">…</span>`;
+  }
+  h+=`<button class="pgb" onclick="goP(${pg+1})" ${pg===pages?'disabled':''}>›</button>`;
+  document.getElementById('pager').innerHTML=h;
+}
+function goP(p){
+  if(p<1||p>Math.ceil(filtered.length/PER))return;
+  pg=p;renderTable();
+  document.getElementById('records').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── REVEAL ──
+function initReveal(){
+  const obs=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});
+  },{threshold:0.05,rootMargin:'0px 0px -30px 0px'});
+  document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+}
+
+// ── BOOT ──
+spawnParticles();
+updateDateSidebar();
+setInterval(updateDateSidebar, 60000);
+setInterval(init, 10*60*1000);
+window.onload = init;
+</script>
+</body>
+</html>
